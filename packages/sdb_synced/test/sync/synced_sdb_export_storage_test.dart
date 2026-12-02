@@ -362,6 +362,24 @@ void main() {
         expect(await listedChangeIds(), [2, 3]);
       });
 
+      test('two at once', () async {
+        // Two writers publishing at the same time list the same old files:
+        // the second delete of a file finds it gone.
+        for (var changeId in [1, 2, 3, 4]) {
+          await writeFile('published/project_1/export_$changeId.jsonl');
+        }
+        await writeMeta(4);
+        var pruned = await Future.wait([
+          exportContext.pruneExports(),
+          exportContext.pruneExports(),
+        ]);
+        expect(pruned.map(changeIdsOf), [
+          [1, 2],
+          [1, 2],
+        ]);
+        expect(await listedChangeIds(), [3, 4]);
+      });
+
       test('keep at least 2', () async {
         expect(
           () => exportContext.pruneExports(keep: 1),

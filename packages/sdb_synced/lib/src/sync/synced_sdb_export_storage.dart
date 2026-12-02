@@ -145,6 +145,9 @@ class SyncedSdbStorageExportContext {
   /// [keep] is at least 2 (the default), so that a reader that read the
   /// previous meta just before a publish can still fetch its file.
   ///
+  /// A file another writer deleted meanwhile (two prunes at once) counts as
+  /// deleted.
+  ///
   /// Returns the deleted files, oldest first.
   Future<List<SyncedDbExportFileId>> pruneExports({int keep = 2}) async {
     if (keep < 2) {
@@ -168,7 +171,17 @@ class SyncedSdbStorageExportContext {
         if (!kept.contains(fileId)) fileId,
     ];
     for (var fileId in deleted) {
-      await _exportFileOfId(fileId).delete();
+      var file = _exportFileOfId(fileId);
+      try {
+        await file.delete();
+      } catch (_) {
+        // Another writer pruning at the same time (two publications at
+        // once) deleted it first: gone, as asked. The implementations do
+        // not report a missing file the same way, hence the check.
+        if (await file.exists()) {
+          rethrow;
+        }
+      }
     }
     return deleted;
   }
