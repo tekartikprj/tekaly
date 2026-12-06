@@ -4,6 +4,7 @@ import 'package:sembast/utils/sembast_import_export.dart';
 import 'package:tekaly_sembast_synced/src/firebase/firebase.dart';
 import 'package:tekaly_sembast_synced/src/sync/synced_db.dart';
 import 'package:tekaly_sembast_synced/src/sync/synced_db_export.dart';
+import 'package:tekartik_firebase_storage/storage.dart';
 
 import 'import_common.dart';
 
@@ -28,6 +29,9 @@ extension SyncedDbExportStorageExt on SyncedDb {
   /// Export
   /// * `export_meta<suffix>.json`
   /// * `export_<changeId>.jsonl`
+  ///
+  /// The files are written with the cache control of [exportContext]
+  /// (`exportCacheControl`, `metaCacheControl`), none when null.
   Future<SyncedDbExportResult> exportDatabaseToStorage({
     required SyncedDbStorageExportContext exportContext,
     bool? metaOnly,
@@ -51,19 +55,37 @@ extension SyncedDbExportStorageExt on SyncedDb {
       exportSize = exportContent.length;
 
       /// Write content
-      await storage
-          .bucket(bucket)
-          .file(url.join(rootPath, getExportFileName(changeId)))
-          .writeAsString(exportContent);
+      await _writeText(
+        storage
+            .bucket(bucket)
+            .file(url.join(rootPath, getExportFileName(changeId))),
+        exportContent,
+        cacheControl: exportContext.exportCacheControl,
+      );
     }
 
     if (!noMeta) {
       /// Write meta
-      await storage
-          .bucket(bucket)
-          .file(url.join(rootPath, getExportMetaFileName(suffix: suffix)))
-          .writeAsString(exportMeta);
+      await _writeText(
+        storage
+            .bucket(bucket)
+            .file(url.join(rootPath, getExportMetaFileName(suffix: suffix))),
+        exportMeta,
+        cacheControl: exportContext.metaCacheControl,
+      );
     }
     return SyncedDbExportResult(exportSize: exportSize);
+  }
+}
+
+/// Writes [text] to [file], with [cacheControl] when not null.
+Future<void> _writeText(File file, String text, {String? cacheControl}) async {
+  if (cacheControl == null) {
+    await file.writeAsString(text);
+  } else {
+    await file.upload(
+      utf8.encode(text),
+      options: StorageUploadFileOptions(cacheControl: cacheControl),
+    );
   }
 }

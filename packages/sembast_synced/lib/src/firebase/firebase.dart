@@ -1,5 +1,9 @@
 // ignore_for_file: provide_deprecation_message
 
+import 'package:tekaly_synced_db_common/synced_db_common.dart'
+    show
+        syncedDbStorageExportCacheControl,
+        syncedDbStorageExportMetaCacheControl;
 import 'package:tekartik_firebase_functions/firebase_functions.dart';
 
 import 'import_firebase.dart';
@@ -93,11 +97,37 @@ class SyncedDbStorageImportExportContext
   /// Optional meta basename suffix
   final String? metaBasenameSuffix;
 
+  /// Cache control of the export files written by `exportDatabaseToStorage`,
+  /// none (the Storage default) when null. Not used to import.
+  ///
+  /// The name of an export file (`export_<changeId>.jsonl`) does not hold
+  /// the source version: change ids can start again with a new source
+  /// version, which rewrites the file. `no-cache`
+  /// ([syncedDbStorageExportMetaCacheControl]) is always right;
+  /// [syncedDbStorageExportCacheControl] (cached a year, immutable) only for
+  /// a source whose version never changes.
+  final String? exportCacheControl;
+
+  /// Cache control of the meta file written by `exportDatabaseToStorage`,
+  /// none (the Storage default) when null.
+  ///
+  /// [syncedDbStorageExportMetaCacheControl] for a public export: the meta
+  /// changes at each export. Not used to import.
+  final String? metaCacheControl;
+
   /// Creates the storage import/export context.
+  ///
+  /// [storage], [bucketName] (the default bucket when null) and [rootPath]
+  /// locate the files, [metaBasenameSuffix] names the meta file
+  /// (`export_meta<suffix>.json`), [exportCacheControl] and
+  /// [metaCacheControl] (an export only) set the cache control of the
+  /// files written.
   SyncedDbStorageImportExportContext({
     required this.storage,
     this.bucketName,
     required this.rootPath,
     this.metaBasenameSuffix,
+    this.exportCacheControl,
+    this.metaCacheControl,
   });
 }

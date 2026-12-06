@@ -54,6 +54,48 @@ void main() {
     );
   });
 
+  test('exportDatabaseToStorage cache control', () async {
+    var syncedDb = SyncedDb.newInMemory();
+    var storage = newStorageMemory();
+    var bucket = storage.bucket();
+    Future<String?> cacheControl(String path) async =>
+        (await bucket.file(path).getMetadata()).cacheControl;
+
+    // None by default.
+    await syncedDb.exportDatabaseToStorage(
+      exportContext: SyncedDbStorageExportContext(
+        storage: storage,
+        rootPath: 'none',
+      ),
+    );
+    expect(await cacheControl('none/export_0.jsonl'), isNull);
+    expect(await cacheControl('none/export_meta.json'), isNull);
+
+    await syncedDb.exportDatabaseToStorage(
+      exportContext: SyncedDbStorageExportContext(
+        storage: storage,
+        rootPath: 'public',
+        metaBasenameSuffix: '_dev',
+        exportCacheControl: syncedDbStorageExportCacheControl,
+        metaCacheControl: syncedDbStorageExportMetaCacheControl,
+      ),
+    );
+    expect(
+      await cacheControl('public/export_0.jsonl'),
+      'public, max-age=31536000, immutable',
+    );
+    expect(await cacheControl('public/export_meta_dev.json'), 'no-cache');
+    expect(
+      await bucket.file('public/export_meta_dev.json').readAsString(),
+      '{"lastChangeId":0}',
+    );
+    expect(
+      await bucket.file('public/export_0.jsonl').readAsString(),
+      '{"sembast_export":1,"version":1}\n',
+    );
+    await syncedDb.close();
+  });
+
   test('synced exportDatabaseToStorage', () async {
     var syncedDb = SyncedDb.newInMemory();
     var storage = newStorageMemory();

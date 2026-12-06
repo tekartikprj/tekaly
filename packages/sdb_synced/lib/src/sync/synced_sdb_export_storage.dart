@@ -6,12 +6,14 @@ import 'package:tekaly_sdb_synced/synced_sdb_internals.dart';
 import 'package:tekaly_synced_db_common/synced_db_common.dart';
 import 'package:tekartik_firebase_storage/storage.dart';
 
-/// Cache control of an export file: it never changes once written.
-const syncedSdbStorageExportCacheControl =
-    'public, max-age=31536000, immutable';
+/// Cache control of an export file: it never changes once written
+/// ([syncedDbStorageExportCacheControl]).
+const syncedSdbStorageExportCacheControl = syncedDbStorageExportCacheControl;
 
-/// Cache control of the export meta file: revalidated on each read.
-const syncedSdbStorageExportMetaCacheControl = 'no-cache';
+/// Cache control of the export meta file: revalidated on each read
+/// ([syncedDbStorageExportMetaCacheControl]).
+const syncedSdbStorageExportMetaCacheControl =
+    syncedDbStorageExportMetaCacheControl;
 
 /// Content type of an export file (JSON Lines).
 const syncedSdbStorageExportContentType = 'application/x-ndjson';

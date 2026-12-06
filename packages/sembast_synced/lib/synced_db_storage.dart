@@ -1,3 +1,8 @@
+export 'package:tekaly_synced_db_common/synced_db_common.dart'
+    show
+        syncedDbStorageExportCacheControl,
+        syncedDbStorageExportMetaCacheControl;
+
 export 'src/firebase/firebase.dart'
     show
         SyncedDbStorageImportExportContext,

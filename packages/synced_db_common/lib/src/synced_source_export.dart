@@ -39,6 +39,16 @@ String syncedDbExportFileName(int changeId, {int? sourceVersion}) =>
 String syncedDbExportMetaFileName({String? suffix}) =>
     'export_meta${suffix ?? ''}.json';
 
+/// Cache control of a public export file in Storage named by
+/// [syncedDbExportFileName] (the source version in its name): it never
+/// changes once written, so it is cached for a year.
+const syncedDbStorageExportCacheControl = 'public, max-age=31536000, immutable';
+
+/// Cache control of the export meta file in Storage (see
+/// [syncedDbExportMetaFileName]): revalidated on each read, so a new export
+/// is seen at once.
+const syncedDbStorageExportMetaCacheControl = 'no-cache';
+
 /// The change id and source version of an export file, see
 /// [syncedDbExportFileName].
 typedef SyncedDbExportFileId = ({int changeId, int? sourceVersion});
