@@ -15,7 +15,8 @@ dependencies:
   # Only for the value types (Timestamp, Blob) and the json encodable codec,
   # both shared by sembast and sdb (idb_shim).
   sembast: ">=3.8.10-1"
-  synchronized:
+  # GlobalLock (the lock shared by the tabs of a sync).
+  synchronized: ">=3.6.0"
   tekartik_app_common_utils:
     git:
       url: https://github.com/tekartik/app_common_utils.dart
