@@ -60,6 +60,39 @@ flutter:
   ...
 ```
 
+### The splash in the image of the app (`tekaly_app_splash.js`)
+
+Instead of the tekartik logo, the app's own logo, its name and a spinner, in
+its colors, light and dark as the device; the same element, hidden by
+`webSplashHide()` of `tekartik_web_splash`. The logo stays in the middle,
+the name and the spinner under it, as festenao's
+`FestenaoSplashScreen(centerLogo: true)` and an Android launch screen: the
+Flutter splash that follows does not move. Configured by the attributes of
+its script tag, all optional (`data-dark-*` default to the light ones):
+
+`pubspec.yaml`:
+```yaml
+flutter:
+  assets:
+    - packages/tekaly_assets/js/tekaly_app_splash.js
+```
+
+`web/index.html`:
+```html
+<body>
+  <script src="assets/packages/tekaly_assets/js/tekaly_app_splash.js"
+    data-logo="icons/Icon-192.png" data-name="My App"
+    data-background="#FAF6F2" data-color="#1A1C20" data-accent="#1C5FB8"
+    data-dark-background="#111318" data-dark-color="#E2E2E9"
+    data-dark-accent="#ABC7FF"></script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+```
+
+`data-logo` is shown 96 css pixels wide (a 192 pixels image), `data-color`
+is the color of the name, `data-accent` the one of the spinner. Add
+`?splash` to the url to keep it on screen (`tekartik_web_splash`).
+
 `lib/main.dart`:
 ```dart
 Future main() async {

@@ -2,7 +2,9 @@
 name: tekaly-assets-web-splash
 description: >-
   Use when setting up the tekartik logo, favicon, manifest icon or the quick
-  web splash screen of a flutter web app with the shared tekaly_assets package.
+  web splash screen of a flutter web app with the shared tekaly_assets
+  package: the tekartik logo (tekaly_splash.js) or the app's own logo, name
+  and colors, light and dark (tekaly_app_splash.js, data-* attributes).
 ---
 
 # Shared assets for flutter apps (tekaly_assets)
@@ -13,6 +15,14 @@ used by the tekaly flutter web apps.
 
 ## Guidelines
 
+* Two splash scripts: `js/tekaly_splash.js` (the tekartik logo on
+  black) and `js/tekaly_app_splash.js` (the app's own logo, name and
+  colors, light and dark, from the `data-*` attributes of its script tag:
+  `data-logo`, `data-name`, `data-background`, `data-color`, `data-accent`
+  and their `data-dark-*`). Prefer the second for an app with its own
+  logo; it keeps the logo in the middle, as
+  `FestenaoSplashScreen(centerLogo: true)` of festenao_common_flutter. Both
+  build the `#app_splash.app-loading` element `webSplashHide()` removes.
 * Declare the assets you use in the app `pubspec.yaml` under
   `flutter: assets:` with the `packages/tekaly_assets/...` prefix; flutter
   serves them at `assets/packages/tekaly_assets/...`.
