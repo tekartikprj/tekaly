@@ -15,7 +15,9 @@
 // - data-logo: the logo, shown 96 css pixels wide (a 192 pixels image);
 // - data-name: the name under it;
 // - data-background, data-color (the name), data-accent (the spinner): the
-//   light colors; data-dark-*: the dark ones, the light ones by default.
+//   light colors; data-dark-*: the dark ones, the light ones by default;
+// - data-spinner-delay: the milliseconds before the spinner fades in,
+//   1000 by default (a quick load shows no spinner at all), 0 for at once.
 //
 // The logo stays in the middle of the screen, the name and the spinner
 // under it (16 px, the name, 24 px, a 36 px spinner): festenao's
@@ -80,12 +82,21 @@
     border-top-color: var(--app-splash-accent, currentColor);
     border-right-color: var(--app-splash-accent, currentColor);
     border-radius: 50%;
-    animation: app-splash-spin 1s linear infinite;
+    /* Turns from the start, seen once faded in after its delay. */
+    animation: app-splash-spin 1s linear infinite,
+        app-splash-appear 400ms cubic-bezier(0, 0, 0.2, 1)
+        var(--app-splash-spinner-delay, 1000ms) both;
 }
 
 @keyframes app-splash-spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+@keyframes app-splash-appear {
+    from {
+        opacity: 0;
     }
 }
 
@@ -103,7 +114,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     #app_splash .app-splash-spinner {
-        animation-duration: 3s;
+        /* Slower turns, the same fade in. */
+        animation-duration: 3s, 400ms;
     }
 }
 `;
@@ -137,6 +149,11 @@
     // A missing logo leaves the name and the spinner.
     logo.onerror = () => logo.remove();
     div.appendChild(logo);
+  }
+  // The delay of the spinner, in milliseconds (data-spinner-delay).
+  const spinnerDelay = Number(data.spinnerDelay);
+  if (data.spinnerDelay && Number.isFinite(spinnerDelay) && spinnerDelay >= 0) {
+    div.style.setProperty("--app-splash-spinner-delay", `${spinnerDelay}ms`);
   }
   const below = document.createElement("div");
   below.className = "app-splash-below";

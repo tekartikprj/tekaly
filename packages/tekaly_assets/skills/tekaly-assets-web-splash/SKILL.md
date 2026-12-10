@@ -19,7 +19,8 @@ used by the tekaly flutter web apps.
   black) and `js/tekaly_app_splash.js` (the app's own logo, name and
   colors, light and dark, from the `data-*` attributes of its script tag:
   `data-logo`, `data-name`, `data-background`, `data-color`, `data-accent`
-  and their `data-dark-*`). Prefer the second for an app with its own
+  and their `data-dark-*`; `data-spinner-delay`, the milliseconds before
+  the spinner fades in, 1000 by default, 0 for at once). Prefer the second for an app with its own
   logo; it keeps the logo in the middle, as
   `FestenaoSplashScreen(centerLogo: true)` of festenao_common_flutter. Both
   build the `#app_splash.app-loading` element `webSplashHide()` removes.
