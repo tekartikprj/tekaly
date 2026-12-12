@@ -32,6 +32,13 @@ abstract class AutoSynchronizedFirestoreOptionsCommon {
   /// records of its value are synchronized down, see [SyncedSourcePartition].
   final SyncedSourcePartition? partition;
 
+  /// The source to synchronize with instead of the firestore one built from
+  /// [firestore], [rootDocumentPath] and [partition]: a source reached
+  /// through an api, whose `onMetaInfo` watches the changes its own way.
+  /// The caller owns it (closing the database does not close it). Null (the
+  /// default): a `SyncedSourceFirestore`.
+  final SyncedSource? source;
+
   /// Firestore defaults to [Firestore.instance].
   AutoSynchronizedFirestoreOptionsCommon({
     Firestore? firestore,
@@ -39,6 +46,7 @@ abstract class AutoSynchronizedFirestoreOptionsCommon {
     required this.readOnly,
     SyncedDbSynchronizerRetryOptions? retryOptions,
     this.partition,
+    this.source,
   }) : firestore = firestore ?? Firestore.instance,
        retryOptions = retryOptions ?? const SyncedDbSynchronizerRetryOptions();
 }
@@ -123,11 +131,13 @@ abstract class AutoSynchronizedFirestoreSyncedDbBase<
   /// Done when the synced db is opened and the synchronizer created.
   late final Future<void> ready = () async {
     syncedDb = await openSyncedDb();
-    var source = SyncedSourceFirestore(
-      firestore: options.firestore,
-      rootPath: options.rootDocumentPath,
-      partition: options.partition,
-    );
+    var source =
+        options.source ??
+        SyncedSourceFirestore(
+          firestore: options.firestore,
+          rootPath: options.rootDocumentPath,
+          partition: options.partition,
+        );
     synchronizer = newSynchronizer(
       syncedDb,
       // Read-only: the source is only read.

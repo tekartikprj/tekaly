@@ -1,5 +1,7 @@
 import 'package:tekaly_sdb_synced/sdb_scv.dart';
 import 'package:tekaly_sdb_synced/synced_sdb_firestore.dart';
+import 'package:tekaly_synced_db_common/synced_db_common.dart'
+    show SyncedSourceMemory;
 import 'package:tekartik_firebase_firestore_sembast/firestore_sembast.dart';
 import 'package:test/test.dart';
 
@@ -19,6 +21,7 @@ class _MyDb extends FirestoreSyncedOrLocalSdb {
   static Future<_MyDb> openSynced({
     required SdbFactory factory,
     required Firestore firestore,
+    SyncedSource? source,
   }) async {
     var synced = await FirestoreSyncedOrLocalSdb.openAutoSynchronized(
       factory: factory,
@@ -26,6 +29,7 @@ class _MyDb extends FirestoreSyncedOrLocalSdb {
       name: 'my_db.db',
       rootDocumentPath: 'test/my_db',
       options: _openOptions,
+      source: source,
     );
     return _MyDb(synced.database, autoSyncedSdb: synced);
   }
@@ -72,5 +76,26 @@ void main() {
     await second.resynchronize();
     expect((await _store.record('k1').get(second.db))?.value, {'v': 1});
     await second.close();
+  });
+
+  test('synced with a given source, not the firestore one', () async {
+    var firestore = newFirestoreMemory();
+    var source = SyncedSourceMemory();
+    var db = await _MyDb.openSynced(
+      factory: newSdbFactoryMemory(),
+      firestore: firestore,
+      source: source,
+    );
+    await db.initialSynchronizationDone();
+    await _store.record('k1').put(db.db, {'v': 1});
+    await db.synchronize();
+    var record = await source.getSourceRecord(
+      SyncedDataSourceRef(store: 'my_store', key: 'k1'),
+    );
+    expect(record?.record.v?.value.v, {'v': 1});
+    // Nothing written in firestore.
+    expect((await firestore.collection('test/my_db/data').get()).docs, isEmpty);
+    await db.close();
+    await source.close();
   });
 }

@@ -1,4 +1,6 @@
 import 'package:tekaly_sdb_synced/sdb_scv.dart';
+import 'package:tekaly_synced_db_common/synced_db_common.dart'
+    show SyncedSource;
 import 'package:tekartik_firebase_firestore/firestore.dart' show Firestore;
 
 import 'auto_synced_sdb_firestore.dart';
@@ -28,12 +30,17 @@ class FirestoreSyncedOrLocalSdb {
   ///
   /// [options] holds the stores of the app and the sync meta stores
   /// (`syncedSdbMetaSchema.stores`).
+  ///
+  /// [source], when given, is synchronized with instead of the firestore
+  /// one (a source reached through an api, see
+  /// `AutoSynchronizedFirestoreOptionsCommon.source`); the caller closes it.
   static Future<AutoSynchronizedFirestoreSyncedSdb> openAutoSynchronized({
     required SdbFactory factory,
     required Firestore firestore,
     required String name,
     required String rootDocumentPath,
     required SdbOpenDatabaseOptions options,
+    SyncedSource? source,
   }) => AutoSynchronizedFirestoreSyncedSdb.open(
     options: AutoSynchronizedFirestoreSyncedSdbOptions(
       firestore: firestore,
@@ -41,6 +48,7 @@ class FirestoreSyncedOrLocalSdb {
       dbName: name,
       rootDocumentPath: rootDocumentPath,
       syncedSdbOptions: SyncedSdbOptions(openDatabaseOptions: options),
+      source: source,
     ),
   );
 

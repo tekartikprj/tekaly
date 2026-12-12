@@ -28,6 +28,7 @@ class AutoSynchronizedFirestoreSyncedSdbOptions
     super.readOnly = false,
     super.retryOptions,
     super.partition,
+    super.source,
 
     /// Default ok for tests only
     super.rootDocumentPath = 'test/local',
