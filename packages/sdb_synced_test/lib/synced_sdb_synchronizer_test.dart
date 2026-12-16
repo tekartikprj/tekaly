@@ -929,6 +929,23 @@ void syncTests(Future<SyncSdbTestsContext> Function() setupContext) {
       expect((await record1.get(db2)), isNull);
     });
 
+    test('a record deleted elsewhere, then put again here', () async {
+      await (record1.cv()..name.v = 'text').put(db1);
+      await sync.sync();
+      await record1.delete(db1);
+      await sync.sync();
+      // db2 first sees the record deleted, then puts it again: a change made
+      // on top of the deletion, pushed up (not discarded as older).
+      expect(await sync2.sync(), SyncedSyncStat());
+      await (record1.cv()..name.v = 'text').put(db2);
+      expect(await sync2.sync(), SyncedSyncStat(remoteCreatedCount: 1));
+      expect((await record1.get(db2))!.name.v, 'text');
+      expect(await sync.sync(), SyncedSyncStat(localCreatedCount: 1));
+      expect((await record1.get(db1))!.name.v, 'text');
+      await checkNullStat(sync);
+      await checkNullStat(sync2);
+    });
+
     test('simple multi sync one record', () async {
       await (record1.cv()..name.v = 'text1').put(db1);
       var stat1 = await sync.sync();

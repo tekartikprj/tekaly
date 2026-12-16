@@ -375,6 +375,10 @@ abstract class SyncedDbSynchronizerBase<
     if (batchWrite != null && chunkSize > batchWrite.putSourceRecordsLimit) {
       chunkSize = batchWrite.putSourceRecordsLimit;
     }
+    // The last change this database synced down: a remote deletion up to it
+    // was seen here (a full sync reads no deleted record), so a record put
+    // since under its key is a change made on top of it.
+    var seenChangeNum = (await localGetSyncMetaInfo())?.lastChangeId.v ?? 0;
     // Loop until no pushed record gets changed locally during the push
     while (dirtySourceRecords.isNotEmpty) {
       /// Sync record ids of records changed locally during putSourceRecord
@@ -412,6 +416,12 @@ abstract class SyncedDbSynchronizerBase<
                   syncSourceRecord.sourceRecord!.ref,
                 );
           var remoteChangeNum = remoteRecord?.syncChangeId.v ?? 0;
+          if (remoteRecord != null &&
+              remoteRecord.isDeleted &&
+              remoteChangeNum <= seenChangeNum) {
+            // A deletion already seen here: the local change is newer.
+            localChangeNum = seenChangeNum;
+          }
           if (remoteRecord != null && remoteChangeNum > localChangeNum) {
             if (debugSyncedSync) {
               // ignore: avoid_print
