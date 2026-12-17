@@ -10,14 +10,20 @@
 //     data-logo="icons/Icon-192.png" data-name="My App"
 //     data-background="#FAF6F2" data-color="#1A1C20" data-accent="#1C5FB8"
 //     data-dark-background="#111318" data-dark-color="#E2E2E9"
-//     data-dark-accent="#ABC7FF"></script>
+//     data-dark-accent="#ABC7FF"
+//     data-font="assets/packages/festenao_theme/fonts/poppins/Poppins-Bold.ttf"></script>
 //
 // - data-logo: the logo, shown 96 css pixels wide (a 192 pixels image);
 // - data-name: the name under it;
 // - data-background, data-color (the name), data-accent (the spinner): the
 //   light colors; data-dark-*: the dark ones, the light ones by default;
 // - data-spinner-delay: the milliseconds before the spinner fades in,
-//   1000 by default (a quick load shows no spinner at all), 0 for at once.
+//   1000 by default (a quick load shows no spinner at all), 0 for at once;
+// - data-font: the font file of the name (shown at weight 800), the one
+//   the app draws its own splash with (festenao: Poppins-Bold.ttf, the
+//   boldest Poppins of loadFestenaoFonts), so that the name does not
+//   change font when the app takes over; the system font by default. The name waits for it (font-display: block, 3 s at most),
+//   the logo does not; the app then reads the file from the cache.
 //
 // The logo stays in the middle of the screen, the name and the spinner
 // under it (16 px, the name, 24 px, a 36 px spinner): festenao's
@@ -119,6 +125,21 @@
     }
 }
 `;
+  if (data.font) {
+    // The name in the font of the app.
+    style.textContent += `
+@font-face {
+    font-family: "app-splash-font";
+    src: url(${JSON.stringify(data.font)});
+    font-weight: 800;
+    font-display: block;
+}
+
+#app_splash .app-splash-name {
+    font-family: "app-splash-font", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+`;
+  }
   document.head.appendChild(style);
 
   const div = document.createElement("div");
